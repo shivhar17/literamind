@@ -34,7 +34,7 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins_list(self) -> List[str]:
-        return [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]
+        return [o.strip().rstrip("/") for o in self.CORS_ORIGINS.split(",") if o.strip()]
 
     def ensure_directories(self) -> None:
         for path_str in (self.CHROMA_PERSIST_DIR, self.UPLOAD_DIR, self.REPORTS_DIR, "./data"):

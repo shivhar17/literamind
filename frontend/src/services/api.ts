@@ -76,7 +76,7 @@ async function request<T>(
     });
   } catch {
     throw new ApiError(
-      `Cannot connect to backend API (${API_BASE_URL}). Make sure the FastAPI server is running on port 8000.`,
+      `Cannot connect to backend API (${API_BASE_URL}). Verify the backend is awake and CORS allows ${window.location.origin}.`,
       0
     );
   }
