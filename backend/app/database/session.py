@@ -1,3 +1,4 @@
+from urllib.parse import quote, unquote
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
@@ -6,11 +7,26 @@ from app.config import settings
 
 def _normalize_database_url(url: str) -> str:
     cleaned = url.strip()
-    if cleaned.startswith("postgres://"):
-        return "postgresql+psycopg://" + cleaned[len("postgres://") :]
-    if cleaned.startswith("postgresql://"):
-        return "postgresql+psycopg://" + cleaned[len("postgresql://") :]
-    return cleaned
+    scheme = ""
+    rest = cleaned
+
+    for prefix in ("postgresql+psycopg://", "postgresql://", "postgres://"):
+        if cleaned.startswith(prefix):
+            scheme = "postgresql+psycopg://"
+            rest = cleaned[len(prefix) :]
+            break
+
+    if not scheme:
+        return cleaned
+
+    if "@" in rest:
+        userinfo, host_part = rest.rsplit("@", 1)
+        if ":" in userinfo:
+            user, raw_pass = userinfo.split(":", 1)
+            encoded_pass = quote(unquote(raw_pass), safe="")
+            return f"{scheme}{user}:{encoded_pass}@{host_part}"
+
+    return f"{scheme}{rest}"
 
 
 def _build_engine():

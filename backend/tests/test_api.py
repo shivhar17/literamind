@@ -504,3 +504,13 @@ def test_ppt_generation_and_download(client: TestClient):
     assert dl.content[:2] == b"PK"  # Valid .pptx ZIP archive
 
     client.delete(f"/papers/{paper_id}", headers={"Authorization": f"Bearer {token_a}"})
+
+
+def test_database_url_normalization():
+    from app.database.session import _normalize_database_url
+
+    raw = "postgresql://postgres.abc:myPass@164_@aws-1-eu-west-1.pooler.supabase.com:5432/postgres"
+    normalized = _normalize_database_url(raw)
+    assert normalized == (
+        "postgresql+psycopg://postgres.abc:myPass%40164_@aws-1-eu-west-1.pooler.supabase.com:5432/postgres"
+    )
